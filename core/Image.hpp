@@ -19,8 +19,8 @@ namespace Engine
         Image(const Image&) = delete;
         Image& operator=(const Image&) = delete;
 
-        static std::unique_ptr<Image> createImageFromFile(Device &device, const std::string &path);
-        static std::unique_ptr<Image> createSolidColor(Device &device, std::array<uint8_t, 4> rgba = {255, 255, 255, 255});
+        static std::shared_ptr<Image> createImageFromFile(Device &device, const std::string &path);
+        static std::shared_ptr<Image> createSolidColor(Device &device, std::array<uint8_t, 4> rgba = {255, 255, 255, 255});
 
         VkImage getImage() {return image;}
         VkImageView getView() {return imageView;}

@@ -37,15 +37,15 @@ namespace Engine
     {
         std::signal(SIGINT, sighandler);
 
-        loadGameObjects();
+        // The scene loads meshes and materials through the cache, so it must exist first.
+        assetCache = std::make_unique<AssetCache>(device);
+        std::cout << "cache ready\n";
 
-        // Populates the texture index
-        loadTextures();
+        loadScene();
 
         globalPool = DescriptorPool::Builder(device)
-            .setMaxSets(SwapChain::MAX_FRAMES_IN_FLIGHT + static_cast<uint32_t>(textureIndex.size()))
+            .setMaxSets(SwapChain::MAX_FRAMES_IN_FLIGHT)
             .addPoolSize(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, SwapChain::MAX_FRAMES_IN_FLIGHT)
-            .addPoolSize(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, static_cast<uint32_t>(textureIndex.size()))
             .build();
     }
 
@@ -54,14 +54,15 @@ namespace Engine
         
     }
 
-    void Application::loadGameObjects()
+    void Application::loadScene()
     {
-        auto sponza = GameObject::createGameObject();
-        sponza.model = Model::createModelFromFile(device, "models/sponza/sponza.obj");
-        sponza.transform.translation = {-0.5f, 0.0f, -1.0f};
-        sponza.transform.rotation = {glm::radians(180.0f), 0.0f, 0.0f};
-        sponza.transform.scale = {0.01f, 0.01f, 0.01f};
-        gameObjects.emplace(sponza.getId(), std::move(sponza));
+        auto& sponza = scene.createEntity("sponza");
+        sponza.transform().translation = {-0.5f, 0.0f, -1.0f};
+        sponza.transform().rotation = {glm::radians(180.0f), 0.0f, 0.0f};
+        sponza.transform().scale = {0.01f, 0.01f, 0.01f};
+        auto* mc = sponza.addComponent<MeshComponent>();
+        mc->mesh = assetCache->loadMesh("models/sponza/sponza.obj");
+        mc->materials = assetCache->materialsFor(*mc->mesh);
 
          std::vector<glm::vec3> lightColors
          {
@@ -85,42 +86,6 @@ namespace Engine
         std::cout << "Loaded " << gameObjects.size() << " game objects.\n";
     }
 
-    void Application::loadTextures()
-    {
-        textureIndex[""] = Image::createSolidColor(device);
-
-        for (auto &[id, obj] : gameObjects)
-        {
-            if (!obj.model)
-            {
-                // Game object is not a mesh, continue.
-                continue;
-            }
-            
-            for (auto &submesh : obj.model->getSubmheshes())
-            {
-                const std::string &path = submesh.texPath;
-                if (textureIndex.count(path))
-                {
-                    // Texture already loaded, continue.
-                    continue;
-                }
-
-                auto image = Image::createImageFromFile(device, path);
-                if (image != nullptr)
-                {
-                    textureIndex[path] = std::move(image);
-                }
-                else
-                {
-                    textureIndex[path] = Image::createSolidColor(device);
-                }
-            }
-        }
-
-        std::cout << "Loaded " << textureIndex.size() << " unique textures.\n";
-    }
-
     void Application::run()
     {
         std::vector<std::unique_ptr<Buffer>> uboBuffers(SwapChain::MAX_FRAMES_IN_FLIGHT);
@@ -141,26 +106,6 @@ namespace Engine
             .addBinding(0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_ALL_GRAPHICS)
             .build();
 
-        auto materialSetLayout = DescriptorSetLayout::Builder(device)
-            .addBinding(0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT)
-            .build();
-
-        for (auto &[path, image] : textureIndex)
-        {
-            VkDescriptorImageInfo imageInfo{};
-            imageInfo.imageLayout = image->getLayout();
-            imageInfo.imageView = image->getView();
-            imageInfo.sampler = image->getSampler();
-
-            VkDescriptorSet set;
-            DescriptorWriter(*materialSetLayout, *globalPool).writeImage(0, &imageInfo).build(set);
-            materialDescriptorSets[path] = set;
-        }
-
-        VkDescriptorImageInfo descriptorImageInfo{};
-        descriptorImageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        // descriptorImageInfo.imageView = 
-
         std::vector<VkDescriptorSet> globalDescriptorSets(SwapChain::MAX_FRAMES_IN_FLIGHT);
         for (int i = 0; i < globalDescriptorSets.size(); ++i)
         {
@@ -170,7 +115,7 @@ namespace Engine
                 .build(globalDescriptorSets[i]);
         }
 
-        std::vector<VkDescriptorSetLayout> layoutDescriptions{globalSetLayout->getDescriptorSetLayout(), materialSetLayout->getDescriptorSetLayout()};
+        std::vector<VkDescriptorSetLayout> layoutDescriptions{globalSetLayout->getDescriptorSetLayout(), assetCache->getMaterialSetLayout().getDescriptorSetLayout()};
 
         // SolidRenderSystem solidRenderSystem{device, renderer.getColorAttachmentFormat(), renderer.getDepthAttachmentFormat(), layoutDescriptions};
         PointLightRenderSystem pointLightRenderSystem{device, renderer.getColorAttachmentFormat(), renderer.getDepthAttachmentFormat(), globalSetLayout->getDescriptorSetLayout()};
@@ -186,7 +131,7 @@ namespace Engine
 
         // Lives for the whole loop so ForwardPass can keep a reference to it; the per-frame
         // fields are overwritten at the start of every frame.
-        FrameInfo frameInfo{0, 0.0f, VK_NULL_HANDLE, camera, VK_NULL_HANDLE, gameObjects, materialDescriptorSets};
+        FrameInfo frameInfo{0, 0.0f, VK_NULL_HANDLE, camera, VK_NULL_HANDLE, gameObjects, scene};
 
         RenderResource depth{};
         depth.name = "depth";

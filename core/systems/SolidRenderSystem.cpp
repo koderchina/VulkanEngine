@@ -1,4 +1,5 @@
 #include "SolidRenderSystem.hpp"
+#include "MeshComponent.hpp"
 
 #define GLM_FROCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
@@ -70,7 +71,7 @@ namespace Engine
         );
     }
 
-    void SolidRenderSystem::renderGameObjects(FrameInfo &frameInfo)
+    void SolidRenderSystem::render(FrameInfo &frameInfo)
     {
         // render
         // vkCmdBindPipeline: use this pipeline
@@ -85,17 +86,11 @@ namespace Engine
             0, 
             nullptr);
 
-        for (auto& kv : frameInfo.gameObjects)
+        frameInfo.scene.forEach<MeshComponent>([&](Entity &e, MeshComponent &mc)
         {
-            auto &obj = kv.second;
-            if (obj.model == nullptr)
-            {
-                continue;
-            }
-
             SimplePushConstantData push{};
-            push.modelMatrix = obj.transform.mat4();
-            push.normalMatrix = obj.transform.normalMatrix();
+            push.modelMatrix = e.transform().mat4();
+            push.normalMatrix = e.transform().normalMatrix();
 
             vkCmdPushConstants(
                 frameInfo.commandBuffer, 
@@ -106,27 +101,23 @@ namespace Engine
                 &push
             );
 
-            obj.model->bind(frameInfo.commandBuffer);
-            // obj.model->draw(frameInfo.commandBuffer);
+            mc.mesh->bind(frameInfo.commandBuffer);
 
-            for (auto submesh : obj.model->getSubmheshes())
+            for (const auto &submesh : mc.mesh->getSubmeshes())
             {
-                if (frameInfo.materialDescriptorSets.count(submesh.texPath))
-                {
-                    auto &set = frameInfo.materialDescriptorSets[submesh.texPath];
-                    vkCmdBindDescriptorSets(
-                        frameInfo.commandBuffer,
-                        VK_PIPELINE_BIND_POINT_GRAPHICS,
-                        pipelineLayout,
-                        1, 1,
-                        &set,
-                        0,
-                        nullptr
-                    );
-                }
+                VkDescriptorSet set = mc.materials[submesh.materialSlot]->getDescriptorSet();
+                vkCmdBindDescriptorSets(
+                    frameInfo.commandBuffer,
+                    VK_PIPELINE_BIND_POINT_GRAPHICS,
+                    pipelineLayout,
+                    1, 1,
+                    &set,
+                    0,
+                    nullptr
+                );
 
-                obj.model->drawSubmesh(frameInfo.commandBuffer, submesh);
+                mc.mesh->drawSubmesh(frameInfo.commandBuffer, submesh);
             }
-        }
+        });
     }
 }

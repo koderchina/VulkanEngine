@@ -6,6 +6,9 @@
 #include "GameObject.hpp"
 #include "Image.hpp"
 #include "Descriptors.hpp"
+#include "Scene.hpp"
+#include "AssetCache.hpp"
+#include "MeshComponent.hpp"
 // std
 #include <vector>
 #include <unordered_map>
@@ -36,8 +39,7 @@ namespace Engine
         void run();
     private:
         /// Populates `gameObjects` with the vase/floor models (via Model::createModelFromFile()) and a ring of point lights (via GameObject::makePointLight()).
-        void loadGameObjects();
-        void loadTextures();
+        void loadScene();
 
         Window window{WIDTH, HEIGHT, "Vulkan Engine Window"};
         Device device{window};
@@ -45,12 +47,8 @@ namespace Engine
 
         std::unique_ptr<DescriptorPool> globalPool{};
 
-        // Binds texture path to the images in the GPU VRAM
-        std::unordered_map<std::string, std::unique_ptr<Image>> textureIndex{};
-
-        // Binds texture path to the descriptor set for that texture
-        std::unordered_map<std::string, VkDescriptorSet> materialDescriptorSets{};
-        
+        std::unique_ptr<AssetCache> assetCache;
+        Scene scene;
         GameObject::Map gameObjects;
 
     };

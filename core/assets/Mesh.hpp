@@ -27,6 +27,14 @@ namespace Engine
 
             static std::vector<VkVertexInputBindingDescription> getBindingDescriptions();
             static std::vector<VkVertexInputAttributeDescription> getAttributeDescriptions();
+
+            bool operator==(const Vertex &other) const
+            {
+                return position == other.position
+                    && color == other.color
+                    && normal == other.normal
+                    && uv == other.uv;
+            }
         };
 
         /// Index range drawn with one material.
@@ -42,7 +50,7 @@ namespace Engine
             std::vector<Vertex> vertices{};
             std::vector<uint32_t> indices{};
             std::vector<Submesh> submeshes{};
-            std::vector<std::string> materialTexturePaths{}; // one per materialSlot, "" = no texture
+            std::vector<std::string> materialTexturePaths{};
 
             void loadModel(const std::string& path);
         };
@@ -56,7 +64,7 @@ namespace Engine
         static std::unique_ptr<Mesh> createMeshFromFile(Device& device, const std::string& path);
 
         const std::vector<Submesh>& getSubmeshes() const { return submeshes; }
-        const std::vector<std::string>& getMaterialTexturePaths() const { return materialTexturePaths; }
+        const std::vector<std::string>& getMaterialTexPaths() const { return materialTexturePaths; }
 
         void bind(VkCommandBuffer commandBuffer);
         void draw(VkCommandBuffer commandBuffer);
@@ -74,8 +82,7 @@ namespace Engine
         std::unique_ptr<Buffer> indexBuffer;
         uint32_t indexCount = 0;
         bool hasIndexBuffer = false;
-
+        std::vector<std::string> materialTexturePaths{};
         std::vector<Submesh> submeshes;
-        std::vector<std::string> materialTexturePaths;
     };
 }

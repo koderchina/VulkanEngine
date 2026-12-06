@@ -3,7 +3,6 @@
 #include "Pipeline.hpp"
 #include "Device.hpp"
 #include "GameObject.hpp"
-#include "Camera.hpp"
 #include "FrameInfo.hpp"
 
 // std
@@ -18,7 +17,7 @@ namespace Engine
      * @brief Render system that draws every GameObject with a Model using the standard vertex-lit pipeline.
      *
      * Owns its own VkPipelineLayout and Pipeline (built from
-     * simple_shader.vert/frag.spv using the Model::Vertex input layout).
+     * simple_shader.vert/frag.spv using the Mesh::Vertex input layout).
      * Per-object model/normal matrices are pushed via vkCmdPushConstants()
      * rather than a per-object uniform buffer.
      */
@@ -46,8 +45,8 @@ namespace Engine
         SolidRenderSystem (const SolidRenderSystem &) = delete;
         SolidRenderSystem& operator=(const SolidRenderSystem &) = delete;
 
-        /// Binds the pipeline and global descriptor set, then for each GameObject with a Model pushes its model/normal matrices and calls Model::bind()/Model::draw().
-        void renderGameObjects(FrameInfo &frameInfo);
+        /// Binds the pipeline and global descriptor set, then for each Entity with a MeshComponent pushes its model/normal matrices, binds the mesh and draws each submesh with its material's descriptor set.
+        void render(FrameInfo &frameInfo);
     private:
         /// Calls vkCreatePipelineLayout() with globalSetLayout plus a push-constant range sized for SimplePushConstantData.
         void createPipelineLayout(std::vector<VkDescriptorSetLayout> &layouts);

@@ -29,7 +29,7 @@ namespace Engine
         /// @return One Material per slot of `mesh`, in slot order.
         std::vector<std::shared_ptr<Material>> materialsFor(const Mesh& mesh);
 
-        const DescriptorSetLayout& getMaterialSetLayout() const { return *materialSetLayout; }
+        DescriptorSetLayout& getMaterialSetLayout() { return *materialSetLayout; }
 
     private:
         Device& device;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Component.hpp"
+#include "TransformComponent.hpp"
 
 #include <string>
 #include <vector>
@@ -10,11 +11,12 @@
 
 namespace Engine
 {
+    // class TransformComponent;
     /// A named bag of Components. Components keep an Entity* back-pointer, so an Entity must never move.
     class Entity
     {
     public:
-        explicit Entity(std::string entityName) : name(std::move(entityName)) {}
+        explicit Entity(std::string entityName);
 
         Entity(const Entity&) = delete;
         Entity& operator=(const Entity&) = delete;
@@ -54,6 +56,7 @@ namespace Engine
 
         template<typename T> bool removeComponent()
         {
+            static_assert(!std::is_same_v<T, TransformComponent>, "Cannot remove TransformComponent");
             for (auto it = components.begin(); it != components.end(); ++it)
             {
                 if (dynamic_cast<T*>(it->get()))
@@ -65,9 +68,15 @@ namespace Engine
             return false;
         }
 
+        TransformComponent& transform()
+        {
+            return *transformPtr;
+        }
+
     private:
         std::string name;
         bool active = true;
         std::vector<std::unique_ptr<Component>> components;
+        TransformComponent* transformPtr = nullptr;
     };
 }

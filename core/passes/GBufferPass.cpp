@@ -68,7 +68,7 @@ namespace Engine
             &depthAttachment
         );
 
-        solid.renderGameObjects(frameInfo);
+        solid.render(frameInfo);
 
         vkCmdEndRendering(ctx.commandBuffer);
     }

@@ -49,7 +49,7 @@ namespace Engine
             1, &colorInfo, &depthInfo
         );
 
-        solid.renderGameObjects(frameInfo);
+        solid.render(frameInfo);
 
         vkCmdEndRendering(ctx.commandBuffer);
     }

@@ -95,7 +95,7 @@ namespace Engine
         currentImageLayout = newLayout;
     }
 
-    std::unique_ptr<Image> Image::createImageFromFile(Device &device, const std::string &path)
+    std::shared_ptr<Image> Image::createImageFromFile(Device &device, const std::string &path)
     {
         int width, height, channels;
 
@@ -106,12 +106,12 @@ namespace Engine
             return nullptr;
         }
 
-        std::unique_ptr<Image> newImage = createFromPixelData(device, pixels, width, height);
+        std::shared_ptr<Image> newImage = createFromPixelData(device, pixels, width, height);
         stbi_image_free(pixels);
         return newImage;
     }
 
-    std::unique_ptr<Image> Image::createSolidColor(Device &device, std::array<uint8_t, 4> rgba)
+    std::shared_ptr<Image> Image::createSolidColor(Device &device, std::array<uint8_t, 4> rgba)
     {
         return createFromPixelData(device, rgba.data(), 1, 1);
     }

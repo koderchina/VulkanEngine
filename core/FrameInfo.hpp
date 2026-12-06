@@ -2,6 +2,7 @@
 
 #include "Camera.hpp"
 #include "GameObject.hpp"
+#include "Scene.hpp"
 
 #include <vulkan/vulkan.h>
 
@@ -48,7 +49,6 @@ namespace Engine
         Camera &camera;
         VkDescriptorSet globalDescriptorSet;
         GameObject::Map &gameObjects;
-        std::unordered_map<std::string, VkDescriptorSet> &materialDescriptorSets;
-
+        Scene& scene;
     };
 }

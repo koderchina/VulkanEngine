@@ -1,5 +1,5 @@
 #include "Pipeline.hpp"
-#include "Model.hpp"
+#include "Mesh.hpp"
 
 #include <cstddef>
 #include <cassert>
@@ -243,8 +243,8 @@ namespace Engine
         configInfo.dynamicStateInfo.dynamicStateCount = static_cast<uint32_t>(configInfo.dynamicStateEnables.size());
         configInfo.dynamicStateInfo.flags = 0;
 
-        configInfo.bindingDescriptions = Model::Vertex::getBindingDescriptions();
-        configInfo.attributeDescriptions = Model::Vertex::getAttributeDescriptions();
+        configInfo.bindingDescriptions = Mesh::Vertex::getBindingDescriptions();
+        configInfo.attributeDescriptions = Mesh::Vertex::getAttributeDescriptions();
 
         configInfo.renderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
         configInfo.renderingInfo.pNext = nullptr;
