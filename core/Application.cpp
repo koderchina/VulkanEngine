@@ -10,6 +10,8 @@
 #include "KeyboardController.hpp"
 #include "MouseController.hpp"
 #include "Buffer.hpp"
+#include "PointLightComponent.hpp"
+#include "OrbitComponent.hpp"
 
 #define GLM_FROCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
@@ -75,15 +77,18 @@ namespace Engine
         };
         for (int i = 0; i < lightColors.size(); ++i)
         {
-            auto pointLight = GameObject::makePointLight(0.2f);
-            pointLight.color = lightColors[i];
+            auto& light = scene.createEntity("light_" + std::to_string(i));
             auto rotateRight = glm::rotate(glm::mat4(1.0f), (i * glm::two_pi<float>()) / lightColors.size(),
                 {0.0f, -1.0f, 0.0f});
-            pointLight.transform.translation = glm::vec3(rotateRight * glm::vec4(-1.0f, -1.0f, -1.0f, 1.0f));
-            gameObjects.emplace(pointLight.getId(), std::move(pointLight));
+            light.transform().translation = glm::vec3(rotateRight * glm::vec4(-1.0f, -1.0f, -1.0f, 1.0f));
+
+            auto* pl = light.addComponent<PointLightComponent>();
+            pl->color = lightColors[i];
+            pl->intensity = 0.2f; // radius keeps its default 0.1, same as the old makePointLight(0.2f)
+
+            light.addComponent<OrbitComponent>();
         }
 
-        std::cout << "Loaded " << gameObjects.size() << " game objects.\n";
     }
 
     void Application::run()
@@ -224,6 +229,9 @@ namespace Engine
                 frameInfo.frameTime = frameTime;
                 frameInfo.commandBuffer = commandBuffer;
                 frameInfo.globalDescriptorSet = globalDescriptorSets[frameIndex];
+
+                // Run every component's update (OrbitComponent moves the lights) before the UBO is filled
+                scene.update(frameTime);
 
                 // Update objects in memory
                 GlobalUniformBufferObject uniformBufferObject{};

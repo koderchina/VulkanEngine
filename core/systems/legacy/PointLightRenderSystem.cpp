@@ -1,11 +1,13 @@
 #include "PointLightRenderSystem.hpp"
+#include "PointLightComponent.hpp"
 
 #define GLM_FROCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
 
-#include <map>
+#include <algorithm>
+#include <vector>
 
 namespace Engine
 {
@@ -74,45 +76,36 @@ namespace Engine
     void PointLightRenderSystem::update(FrameInfo &frameInfo, GlobalUniformBufferObject &ubo)
     {
         int lightIndex = 0;
-        for (auto &kv : frameInfo.gameObjects)
+        frameInfo.scene.forEach<PointLightComponent>([&](Entity &e, PointLightComponent &light)
         {
-            auto &gameObject = kv.second;
-            if (gameObject.pointLight == nullptr)
+            // pointLights is a fixed array of MAX_LIGHTS entries
+            if (lightIndex >= MAX_LIGHTS)
             {
-                continue;
+                return;
             }
 
-            // Update point light position
-            auto rotateRight = glm::rotate(glm::mat4(1.0f), 
-                frameInfo.frameTime,
-                {0.0f, -1.0f, 0.0f});
-            gameObject.transform.translation = glm::vec3(rotateRight * glm::vec4(gameObject.transform.translation, 1.f));
-
-            ubo.pointLights[lightIndex].position = glm::vec4(gameObject.transform.translation, 1.f);
-            ubo.pointLights[lightIndex].color = glm::vec4(gameObject.color, gameObject.pointLight->lightIntensity);
+            ubo.pointLights[lightIndex].position = glm::vec4(e.transform().translation, 1.f);
+            ubo.pointLights[lightIndex].color = glm::vec4(light.color, light.intensity);
 
             ++lightIndex;
-        }
+        });
 
         ubo.numLights = lightIndex;
     }
 
     void PointLightRenderSystem::render(FrameInfo &frameInfo)
     {
-        std::map<float, GameObject::id_t> sorted;
-        for (auto &kv : frameInfo.gameObjects)
+        // Collect (distance^2 to camera, entity). A vector keeps lights at equal distance.
+        std::vector<std::pair<float, Entity *>> sorted;
+        frameInfo.scene.forEach<PointLightComponent>([&](Entity &e, PointLightComponent &)
         {
-            auto &obj = kv.second;
-            if (obj.pointLight == nullptr)
-            {
-                continue;
-            }
+            auto offset = frameInfo.camera.getPosition() - e.transform().translation;
+            sorted.emplace_back(glm::dot(offset, offset), &e);
+        });
+        // Farthest first, so nearer billboards blend over them
+        std::sort(sorted.begin(), sorted.end(),
+            [](const auto &a, const auto &b) { return a.first > b.first; });
 
-            //calculate distance
-            auto offset = frameInfo.camera.getPosition() - obj.transform.translation;
-            float distSquared = glm::dot(offset, offset);
-            sorted[distSquared] = obj.getId();
-        }
         // render
         // vkCmdBindPipeline: use this pipeline
         pipeline->bind(frameInfo.commandBuffer);
@@ -127,14 +120,15 @@ namespace Engine
             nullptr
         );
 
-        for (auto it = sorted.rbegin(); it != sorted.rend(); ++it)
+        for (auto &entry : sorted)
         {
-            auto &gameObject = frameInfo.gameObjects.at(it->second);
+            Entity *e = entry.second;
+            auto *light = e->getComponent<PointLightComponent>();
 
             PointLightPushConstant push{};
-            push.position = glm::vec4(gameObject.transform.translation, 1.0f);
-            push.color = glm::vec4(gameObject.color, gameObject.pointLight->lightIntensity);
-            push.radius = gameObject.transform.scale.x;
+            push.position = glm::vec4(e->transform().translation, 1.0f);
+            push.color = glm::vec4(light->color, light->intensity);
+            push.radius = light->radius;
 
             vkCmdPushConstants(frameInfo.commandBuffer, 
                 pipelineLayout, 
