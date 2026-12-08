@@ -2,7 +2,7 @@
 
 namespace Engine
 {
-    void KeyboardController::moveInPlaneXZ(GLFWwindow *window, float dt, GameObject &gameObject)
+    void KeyboardController::moveInPlaneXZ(GLFWwindow *window, float dt, TransformComponent &transform)
     {
         glm::vec3 rotate{0.0f};
         if (glfwGetKey(window, keys.lookRight) == GLFW_PRESS)
@@ -24,13 +24,13 @@ namespace Engine
 
         if (glm::dot(rotate, rotate) > std::numeric_limits<float>::epsilon())
         {
-            gameObject.transform.rotation += lookSpeed * dt * glm::normalize(rotate);
+            transform.rotation += lookSpeed * dt * glm::normalize(rotate);
         }
 
-        gameObject.transform.rotation.x = glm::clamp(gameObject.transform.rotation.x, -1.5f, 1.5f);
-        gameObject.transform.rotation.y = glm::mod(gameObject.transform.rotation.y, glm::two_pi<float>());
+        transform.rotation.x = glm::clamp(transform.rotation.x, -1.5f, 1.5f);
+        transform.rotation.y = glm::mod(transform.rotation.y, glm::two_pi<float>());
 
-        float yaw = gameObject.transform.rotation.y;
+        float yaw = transform.rotation.y;
         const glm::vec3 fwdDir{sin(yaw), 0.0f, cos(yaw)};
         const glm::vec3 rightDir{fwdDir.z, 0.0f, -fwdDir.x};
         const glm::vec3 upDir{0.0f, -1.0f, 0.0f};
@@ -64,7 +64,7 @@ namespace Engine
 
         if (glm::dot(moveDir, moveDir) > std::numeric_limits<float>::epsilon())
         {
-            gameObject.transform.translation += moveSpeed * dt * glm::normalize(moveDir);
+            transform.translation += moveSpeed * dt * glm::normalize(moveDir);
         }
     }
 }

@@ -2,8 +2,7 @@
 
 #include "Pipeline.hpp"
 #include "Device.hpp"
-#include "GameObject.hpp"
-#include "Camera.hpp"
+#include "CameraComponent.hpp"
 #include "FrameInfo.hpp"
 
 // std
@@ -15,7 +14,7 @@
 namespace Engine
 {
     /**
-     * @brief Render system that draws every GameObject with a PointLightComponent as a camera-facing billboard, and updates their data in the GlobalUniformBufferObject.
+     * @brief Render system that draws every Entity with a PointLightComponent as a camera-facing billboard, and updates their data in the GlobalUniformBufferObject.
      *
      * Owns its own VkPipelineLayout and Pipeline (built from
      * point_light.vert/frag.spv with alpha blending enabled and no vertex
@@ -42,7 +41,7 @@ namespace Engine
 
         /// Binds the pipeline and global descriptor set, then for each point light (back-to-front sorted by distance to camera) pushes a PointLightPushConstant and calls vkCmdDraw(6 vertices) to draw its billboard quad.
         void render(FrameInfo &frameInfo);
-        /// Writes each point-light GameObject's current position/color/intensity into the corresponding slot of ubo.pointLights (no Vulkan calls - the caller uploads ubo afterward).
+        /// Writes each PointLightComponent entity's current position/color/intensity into the corresponding slot of ubo.pointLights (no Vulkan calls - the caller uploads ubo afterward).
         void update(FrameInfo &frameInfo, GlobalUniformBufferObject &ubo);
     private:
         /// Calls vkCreatePipelineLayout() with globalSetLayout plus a push-constant range sized for PointLightPushConstant.

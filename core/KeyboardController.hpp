@@ -1,15 +1,15 @@
 #pragma once
 
-#include <GameObject.hpp>
+#include <TransformComponent.hpp>
 #include <Window.hpp>
 
 namespace Engine
 {
     /**
-     * @brief Polls GLFW keyboard state each frame to move/rotate a GameObject (used for free-fly camera movement).
+     * @brief Polls GLFW keyboard state each frame to move/rotate a TransformComponent (used for free-fly camera movement).
      *
      * Holds no Vulkan handles; moveInPlaneXZ() only calls glfwGetKey() and
-     * writes into the target GameObject's TransformComponent.
+     * writes into the target TransformComponent.
      */
     class KeyboardController
     {
@@ -30,12 +30,12 @@ namespace Engine
         };
 
         /**
-         * @brief Calls glfwGetKey() for each mapped key and integrates look/move into gameObject's transform.
+         * @brief Calls glfwGetKey() for each mapped key and integrates look/move into `transform`.
          * @param window GLFWwindow to poll key state from.
          * @param dt Frame time in seconds, used to scale movement/look speed.
-         * @param gameObject Object (typically the camera's "viewer" object) whose TransformComponent is updated.
+         * @param transform Transform (typically the camera entity's) that is updated.
          */
-        void moveInPlaneXZ(GLFWwindow *window, float dt, GameObject &gameObject);
+        void moveInPlaneXZ(GLFWwindow *window, float dt, TransformComponent &transform);
 
         KeyMappings keys{};
         float moveSpeed{3.0f};

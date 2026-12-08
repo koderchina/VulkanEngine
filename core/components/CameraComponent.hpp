@@ -1,18 +1,29 @@
 #pragma once
 
-#define GLM_FROCE_RADIANS
+#include "Component.hpp"
+
+#define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
+#include <glm/gtc/constants.hpp>
 
 namespace Engine
 {
     /**
-     * @brief Pure math object: builds the projection and view matrices uploaded into
-     * GlobalUniformBufferObject each frame. Holds no Vulkan handles itself.
+     * @brief Camera attached to an Entity: builds the projection and view matrices uploaded into
+     * GlobalUniformBufferObject each frame. The view comes from the owner's TransformComponent.
+     * Holds no Vulkan handles itself.
      */
-    class Camera
+    class CameraComponent : public Component
     {
     public:
+        float fovY = glm::radians(60.0f);
+        float nearPlane = 0.1f;
+        float farPlane = 100.0f;
+
+        /// Recomputes projection (from fovY/nearPlane/farPlane and `aspect`) and view (from the owner's transform).
+        void updateMatrices(float aspect);
+
         /**
          * @brief Builds an orthographic projection matrix mapping [left,right]x[bottom,top]x[near,far] to NDC.
          * @param left Left clip plane.

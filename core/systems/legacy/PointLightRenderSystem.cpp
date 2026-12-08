@@ -1,5 +1,6 @@
 #include "PointLightRenderSystem.hpp"
 #include "PointLightComponent.hpp"
+#include "Scene.hpp"
 
 #define GLM_FROCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
@@ -99,7 +100,7 @@ namespace Engine
         std::vector<std::pair<float, Entity *>> sorted;
         frameInfo.scene.forEach<PointLightComponent>([&](Entity &e, PointLightComponent &)
         {
-            auto offset = frameInfo.camera.getPosition() - e.transform().translation;
+            auto offset = frameInfo.camera->getPosition() - e.transform().translation;
             sorted.emplace_back(glm::dot(offset, offset), &e);
         });
         // Farthest first, so nearer billboards blend over them

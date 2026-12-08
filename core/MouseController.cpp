@@ -11,7 +11,7 @@ namespace Engine
         }
     }
     
-    void MouseController::move(float dt, GameObject &gameObject)
+    void MouseController::move(float dt, TransformComponent &transform)
     {
         double xpos, ypos;
         glfwGetCursorPos(window, &xpos, &ypos);
@@ -28,10 +28,10 @@ namespace Engine
         lastX = xpos;
         lastY = ypos;
 
-        gameObject.transform.rotation.y += lookSpeed * xoffset;
-        gameObject.transform.rotation.x -= lookSpeed * yoffset;
+        transform.rotation.y += lookSpeed * xoffset;
+        transform.rotation.x -= lookSpeed * yoffset;
 
-        gameObject.transform.rotation.x = glm::clamp(gameObject.transform.rotation.x, -1.5f, 1.5f);
-        gameObject.transform.rotation.y = glm::mod(gameObject.transform.rotation.y, glm::two_pi<float>());
+        transform.rotation.x = glm::clamp(transform.rotation.x, -1.5f, 1.5f);
+        transform.rotation.y = glm::mod(transform.rotation.y, glm::two_pi<float>());
     }
 }

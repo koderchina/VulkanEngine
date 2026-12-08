@@ -9,7 +9,7 @@
 
 namespace Engine
 {
-    /// Position/rotation/scale of an Entity and the matrices built from them (moved from GameObject.hpp).
+    /// Position/rotation/scale of an Entity and the matrices built from them.
     class TransformComponent : public Component
     {
     public:

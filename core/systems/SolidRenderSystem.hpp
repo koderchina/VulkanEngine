@@ -2,7 +2,6 @@
 
 #include "Pipeline.hpp"
 #include "Device.hpp"
-#include "GameObject.hpp"
 #include "FrameInfo.hpp"
 
 // std
@@ -14,7 +13,7 @@
 namespace Engine
 {
     /**
-     * @brief Render system that draws every GameObject with a Model using the standard vertex-lit pipeline.
+     * @brief Render system that draws every Entity with a MeshComponent into the G-buffer, binding each submesh's Material at set 1.
      *
      * Owns its own VkPipelineLayout and Pipeline (built from
      * simple_shader.vert/frag.spv using the Mesh::Vertex input layout).

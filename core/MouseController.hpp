@@ -1,12 +1,12 @@
 #pragma once
 
-#include "GameObject.hpp"
+#include "TransformComponent.hpp"
 #include "Window.hpp"
 
 namespace Engine
 {
     /**
-     * @brief Tracks GLFW cursor delta to rotate a GameObject (mouse-look for the free-fly camera).
+     * @brief Tracks GLFW cursor delta to rotate a TransformComponent (mouse-look for the free-fly camera).
      *
      * Holds no Vulkan handles; uses glfwSetInputMode()/glfwGetCursorPos() only.
      */
@@ -19,11 +19,11 @@ namespace Engine
          */
         MouseController(GLFWwindow *window);
         /**
-         * @brief Reads the cursor delta since the last call (glfwGetCursorPos()) and applies it to gameObject's rotation.
+         * @brief Reads the cursor delta since the last call (glfwGetCursorPos()) and applies it to `transform`'s rotation.
          * @param dt Frame time in seconds (currently unused in the rotation math, kept for API symmetry with KeyboardController).
-         * @param gameObject Object (typically the camera's "viewer" object) whose TransformComponent is updated.
+         * @param transform Transform (typically the camera entity's) that is updated.
          */
-        void move(float dt, GameObject &gameObject);
+        void move(float dt, TransformComponent &transform);
     private:
 
         GLFWwindow *window;

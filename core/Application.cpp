@@ -1,6 +1,6 @@
 #include "Application.hpp"
 
-#include "Camera.hpp"
+#include "CameraComponent.hpp"
 #include "systems/SolidRenderSystem.hpp"
 // #include "systems/PointLightRenderSystem.hpp"
 #include "systems/LightingSystem.hpp"
@@ -89,6 +89,12 @@ namespace Engine
             light.addComponent<OrbitComponent>();
         }
 
+        // Viewer: an entity with a CameraComponent; its transform is what the controllers will move.
+        auto& cam = scene.createEntity("camera");
+        cam.transform().translation = {-4.0f, -1.0f, -1.0f};
+        cam.transform().rotation = {0.0f, glm::radians(90.0f), 0.0f};
+        cam.addComponent<CameraComponent>();
+        scene.setActiveCamera(&cam);
     }
 
     void Application::run()
@@ -124,19 +130,16 @@ namespace Engine
 
         // SolidRenderSystem solidRenderSystem{device, renderer.getColorAttachmentFormat(), renderer.getDepthAttachmentFormat(), layoutDescriptions};
         PointLightRenderSystem pointLightRenderSystem{device, renderer.getColorAttachmentFormat(), renderer.getDepthAttachmentFormat(), globalSetLayout->getDescriptorSetLayout()};
-        Camera camera{};
 
-        // This game object has no model and isn't rendered
-        // It just stores the camera state
-        auto viewerObject = GameObject::createGameObject();
-        viewerObject.transform.translation = {-4.0f, -1.0f, -1.0f};
-        viewerObject.transform.rotation = {0.0f, glm::radians(90.0f), 0.0f};
+        // The viewer created in loadScene: the controllers move its transform, the component builds the matrices.
+        Entity* camEntity = scene.getActiveCamera();
+        auto* cam = camEntity->getComponent<CameraComponent>();
         KeyboardController cameraController{};
         MouseController cameraMouse{window.getWindowPtr()};
 
         // Lives for the whole loop so ForwardPass can keep a reference to it; the per-frame
         // fields are overwritten at the start of every frame.
-        FrameInfo frameInfo{0, 0.0f, VK_NULL_HANDLE, camera, VK_NULL_HANDLE, gameObjects, scene};
+        FrameInfo frameInfo{0, 0.0f, VK_NULL_HANDLE, cam, VK_NULL_HANDLE, scene};
 
         RenderResource depth{};
         depth.name = "depth";
@@ -214,12 +217,9 @@ namespace Engine
             float frameTime = std::chrono::duration<float, std::chrono::seconds::period>(newTime - currentTime).count();
             currentTime = newTime;
 
-            float aspect = renderer.getAspectRatio();
-            camera.setPerspectiveProjection(glm::radians(60.0f), aspect, 0.1f, 100.0f);
-            cameraController.moveInPlaneXZ(window.getWindowPtr(), frameTime, viewerObject);
-            cameraMouse.move(frameTime, viewerObject);
-            // std::cout << viewerObject.transform.translation.x << " " << viewerObject.transform.translation.y << " " << viewerObject.transform.translation.z << "\n";
-            camera.setViewYXZ(viewerObject.transform.translation, viewerObject.transform.rotation);
+            cameraController.moveInPlaneXZ(window.getWindowPtr(), frameTime, camEntity->transform());
+            cameraMouse.move(frameTime, camEntity->transform());
+            cam->updateMatrices(renderer.getAspectRatio());
 
             auto commandBuffer = renderer.beginFrame();
             if (commandBuffer != nullptr)
@@ -235,9 +235,9 @@ namespace Engine
 
                 // Update objects in memory
                 GlobalUniformBufferObject uniformBufferObject{};
-                uniformBufferObject.projection = camera.getProjection();
-                uniformBufferObject.view = camera.getView();
-                uniformBufferObject.inverseView = camera.getInverseView();
+                uniformBufferObject.projection = cam->getProjection();
+                uniformBufferObject.view = cam->getView();
+                uniformBufferObject.inverseView = cam->getInverseView();
                 pointLightRenderSystem.update(frameInfo, uniformBufferObject);
                 uboBuffers[frameIndex]->writeToBuffer((void *)&uniformBufferObject);
                 uboBuffers[frameIndex]->flush();

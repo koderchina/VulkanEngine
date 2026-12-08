@@ -1,8 +1,6 @@
 #pragma once
 
-#include "Camera.hpp"
-#include "GameObject.hpp"
-#include "Scene.hpp"
+#include "CameraComponent.hpp"
 
 #include <vulkan/vulkan.h>
 
@@ -10,6 +8,8 @@
 
 namespace Engine
 {
+    class Scene; // FrameInfo only holds a reference; users that call into it include Scene.hpp
+
     /// Single point light entry inside GlobalUniformBufferObject's fixed-size light array.
     struct PointLight
     {
@@ -38,17 +38,16 @@ namespace Engine
     /**
      * @brief Bundle of everything a render system needs to record its draw calls for the current frame.
      *
-     * Constructed once per frame in Application::run() and passed by reference
-     * into SolidRenderSystem::renderGameObjects() / PointLightRenderSystem::render()/update().
+     * Constructed once in Application::run() (per-frame fields are overwritten each frame)
+     * and passed by reference to the passes and render systems.
      */
     struct FrameInfo
     {
         int FrameIndex;
         float frameTime;
         VkCommandBuffer commandBuffer;
-        Camera &camera;
+        CameraComponent *camera;
         VkDescriptorSet globalDescriptorSet;
-        GameObject::Map &gameObjects;
         Scene& scene;
     };
 }

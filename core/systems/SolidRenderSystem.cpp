@@ -1,5 +1,6 @@
 #include "SolidRenderSystem.hpp"
 #include "MeshComponent.hpp"
+#include "Scene.hpp"
 
 #define GLM_FROCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
