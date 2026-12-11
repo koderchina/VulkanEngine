@@ -20,7 +20,7 @@ namespace Engine
         MouseController(GLFWwindow *window);
         /**
          * @brief Reads the cursor delta since the last call (glfwGetCursorPos()) and applies it to `transform`'s rotation.
-         * @param dt Frame time in seconds (currently unused in the rotation math, kept for API symmetry with KeyboardController).
+         * @param dt Frame time in seconds. The rotation depends only on the cursor delta; the parameter keeps the signature parallel to KeyboardController.
          * @param transform Transform (typically the camera entity's) that is updated.
          */
         void move(float dt, TransformComponent &transform);

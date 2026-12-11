@@ -9,9 +9,12 @@
 
 namespace Engine
 {
+    /// Per-object push-constant block; the layout must match the `Push` block in the vertex shader.
     struct SimplePushConstantData
     {
-        glm::mat4 modelMatrix{1.0f}; // identity matrix
+        /// Model-to-world matrix of the entity.
+        glm::mat4 modelMatrix{1.0f};
+        /// Matrix that transforms normals into world space (inverse transpose of the model matrix's rotation/scale part).
         glm::mat4 normalMatrix{1.0f};
     };
 

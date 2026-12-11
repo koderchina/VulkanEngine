@@ -6,10 +6,10 @@
 namespace Engine
 {
     /**
-     * @brief Polls GLFW keyboard state each frame to move/rotate a TransformComponent (used for free-fly camera movement).
+     * @brief Polls GLFW keyboard state each frame: free-fly movement of a TransformComponent and exposure adjustment.
      *
-     * Holds no Vulkan handles; moveInPlaneXZ() only calls glfwGetKey() and
-     * writes into the target TransformComponent.
+     * Holds no Vulkan handles; moveInPlaneXZ() and updateExposure() only call glfwGetKey()
+     * and write into the object they are given.
      */
     class KeyboardController
     {
@@ -27,9 +27,10 @@ namespace Engine
             int lookRight = GLFW_KEY_RIGHT;
             int lookUp = GLFW_KEY_UP;
             int lookDown = GLFW_KEY_DOWN;
+            /// Held to raise exposure.
             int expScaleUp = GLFW_KEY_RIGHT_BRACKET;
+            /// Held to lower exposure.
             int expScaleDown = GLFW_KEY_LEFT_BRACKET;
-
         };
 
         /**
@@ -41,14 +42,21 @@ namespace Engine
         void moveInPlaneXZ(GLFWwindow *window, float dt, TransformComponent &transform);
         
         /**
-         * @brief Scales `exposure` while the exposure keys are held, at a rate independent of the frame rate.
+         * @brief Scales `exposure` while an exposure key is held, at a rate independent of the frame rate.
+         *
+         * Exposure is multiplicative, so it is scaled by a fixed factor per second
+         * (EXPOSURE_FACTOR_PER_SECOND in KeyboardController.cpp) instead of a fixed step per frame.
+         * @param window GLFWwindow to poll key state from.
          * @param dt Frame time in seconds.
          * @param exposure Value that is scaled in place.
          */
         void updateExposure(GLFWwindow *window, float dt, float &exposure);
 
+        /// Key bindings; assign a field to rebind an action.
         KeyMappings keys{};
+        /// Translation speed in world units per second.
         float moveSpeed{3.0f};
+        /// Rotation speed in radians per second.
         float lookSpeed{1.5f};
     private:
 

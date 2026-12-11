@@ -115,7 +115,12 @@ namespace Engine
         // This method binds the command buffer object to the pipeline so it can be executed on the GPU.
         /// Calls vkCmdBindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS) so subsequent draws in commandBuffer use this pipeline.
         void bind(VkCommandBuffer commandBuffer);
-        /// Fills configInfo with the engine's standard fixed-function state (triangle list, no culling, depth test on, dynamic viewport/scissor, alpha blending off).
+        /**
+         * @brief Fills configInfo with the engine's standard fixed-function state (triangle list, no culling, depth test on, dynamic viewport/scissor, alpha blending off).
+         * @param configInfo Out parameter; override individual fields afterwards as needed.
+         * @param colorFormats Formats of the colour attachments the pipeline renders into, in output location order. One blend attachment is created per entry; an empty list gives a depth-only pipeline.
+         * @param depthFormat Format of the depth attachment, or VK_FORMAT_UNDEFINED if the pipeline has none.
+         */
         static void defaultPipelineConfigInfo(PipelineConfigInfo &configInfo, const std::vector<VkFormat>& colorFormats, VkFormat depthFormat);
         /// Switches every entry of configInfo's blendAttachments to standard alpha blending (src-alpha, one-minus-src-alpha).
         static void enableAlphaBlending(PipelineConfigInfo &configInfo);

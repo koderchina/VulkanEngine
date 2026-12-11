@@ -25,7 +25,9 @@ namespace Engine
     class Application
     {
     public:
+        /// Initial window width in pixels.
         static constexpr int16_t WIDTH = 1280;
+        /// Initial window height in pixels.
         static constexpr int16_t HEIGHT = 720;
         /// Creates the AssetCache, calls loadScene() to populate the Scene, then builds the global DescriptorPool.
         Application();
@@ -34,7 +36,16 @@ namespace Engine
         Application (const Application &) = delete;
         Application& operator=(const Application &) = delete;
 
-        /// Creates the per-frame uniform buffers/descriptor sets and render systems, then runs the main loop (poll input -> update camera -> Renderer::beginFrame() -> executeRenderGraph() -> endFrame()) until the window is closed, finishing with vkDeviceWaitIdle().
+        /**
+         * @brief Builds the frame pipeline, then runs the main loop until the window is closed.
+         *
+         * Setup creates the per-frame uniform buffers and global descriptor sets, the graph-owned
+         * render targets, the render systems and the passes, then compiles the RenderGraph.
+         * Each loop iteration polls input, updates the camera and scene, uploads the
+         * GlobalUniformBufferObject, records the render graph into the frame's command buffer
+         * (Renderer::executeRenderGraph()) and presents the frame.
+         * Ends with vkDeviceWaitIdle() so nothing is destroyed while the GPU still uses it.
+         */
         void run();
     private:
         /// Creates the scene entities: Sponza (MeshComponent via AssetCache), six orbiting point lights (PointLightComponent + OrbitComponent) and the active camera (CameraComponent).

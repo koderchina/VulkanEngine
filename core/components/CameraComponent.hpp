@@ -17,8 +17,11 @@ namespace Engine
     class CameraComponent : public Component
     {
     public:
+        /// Vertical field of view in radians, used by updateMatrices().
         float fovY = glm::radians(60.0f);
+        /// Distance of the near clip plane, used by updateMatrices().
         float nearPlane = 0.1f;
+        /// Distance of the far clip plane, used by updateMatrices().
         float farPlane = 100.0f;
 
         /// Recomputes projection (from fovY/nearPlane/farPlane and `aspect`) and view (from the owner's transform).

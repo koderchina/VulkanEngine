@@ -13,12 +13,15 @@
 namespace Engine
 {
     /**
-     * @brief Render system that draws every Entity with a MeshComponent into the G-buffer, binding each submesh's Material at set 1.
+     * @brief Render system that draws every Entity with a MeshComponent, binding each submesh's Material at set 1.
      *
-     * Owns its own VkPipelineLayout and Pipeline (built from
-     * simple_shader.vert/frag.spv using the Mesh::Vertex input layout).
-     * Per-object model/normal matrices are pushed via vkCmdPushConstants()
-     * rather than a per-object uniform buffer.
+     * Owns its own VkPipelineLayout and Pipeline, built from the given vertex/fragment SPIR-V
+     * using the Mesh::Vertex input layout. The pipeline has one colour attachment per entry of
+     * the format list it was built with, plus depth, so the attached targets of the pass that
+     * calls render() must match it in count, order and format.
+     * Per-object model/normal matrices are pushed via vkCmdPushConstants() (128 bytes, the
+     * guaranteed minimum push-constant size), so any additional per-object or per-material data
+     * has to go through descriptors.
      */
     class SolidRenderSystem
     {
@@ -26,9 +29,11 @@ namespace Engine
         /**
          * @brief Calls createPipelineLayout() then createPipeline().
          * @param device Device the pipeline layout/pipeline are created on.
-         * @param colorFormat Swap chain color attachment format the pipeline will be compatible with.
-         * @param depthFormat Swap chain depth attachment format the pipeline will be compatible with.
-         * @param layouts Descriptor set layouts included in the pipeline layout.
+         * @param colorFormats Formats of the colour attachments, in shader output location order.
+         * @param vertexShaderPath Path to the compiled vertex shader (.spv).
+         * @param fragmentShaderPath Path to the compiled fragment shader (.spv).
+         * @param depthFormat Format of the depth attachment.
+         * @param layouts Descriptor set layouts in set order: set 0 is the global uniform buffer, set 1 the material.
          */
         SolidRenderSystem(
             Device &device,
@@ -47,9 +52,9 @@ namespace Engine
         /// Binds the pipeline and global descriptor set, then for each Entity with a MeshComponent pushes its model/normal matrices, binds the mesh and draws each submesh with its material's descriptor set.
         void render(FrameInfo &frameInfo);
     private:
-        /// Calls vkCreatePipelineLayout() with globalSetLayout plus a push-constant range sized for SimplePushConstantData.
+        /// Calls vkCreatePipelineLayout() with `layouts` plus a vertex+fragment push-constant range sized for SimplePushConstantData.
         void createPipelineLayout(std::vector<VkDescriptorSetLayout> &layouts);
-        /// Builds a default PipelineConfigInfo and constructs the Pipeline from the simple-shader vert/frag pair.
+        /// Builds a default PipelineConfigInfo for the given attachment formats and constructs the Pipeline from the shader pair.
         void createPipeline(std::vector<VkFormat>& colorFormat, VkFormat depthFormat, const std::string vertexShaderPath, const std::string fragmentShaderPath);
 
         Device &device;

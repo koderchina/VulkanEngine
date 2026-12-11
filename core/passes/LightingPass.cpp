@@ -2,8 +2,10 @@
 
 namespace
 {
+    /// Colour the output target is cleared to before lighting (very dark grey, linear).
     constexpr VkClearColorValue BACKBUFFER_CLEAR_COLOR{{0.01f, 0.01f, 0.01f, 1.0f}};
 
+    /// Colour attachment that is cleared to `clearColor` when rendering begins and stored afterwards.
     VkRenderingAttachmentInfo createAttachment(VkImageView view, VkClearColorValue clearColor)
     {
         VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};

@@ -203,7 +203,7 @@ namespace Engine
             globalSetLayout->getDescriptorSetLayout()
         };
 
-        // Fullscreen-triangle lighting: samples albedo/normal/position, writes the backbuffer.
+        // Fullscreen-triangle lighting: samples albedo/normal/position, writes the HDR target.
         LightingSystem lightingSystem(
             device,
             hdr.format,
@@ -226,7 +226,7 @@ namespace Engine
         // Billboards draw into "hdr" (LOAD/LOAD on hdr and depth) over the lit image, before tonemapping reads it.
         graph.addPass(std::make_unique<ForwardPass>(frameInfo, pointLightRenderSystem));
         graph.addPass(std::make_unique<TonemapPass>(frameInfo, toneMapSystem));
-        // Orders the passes and allocates "depth" (vkCreateImage/vkAllocateMemory/vkCreateImageView).
+        // Orders the passes and allocates every graph-owned image (vkCreateImage/vkAllocateMemory/vkCreateImageView).
         graph.compile();
 
         auto currentTime = std::chrono::high_resolution_clock::now();

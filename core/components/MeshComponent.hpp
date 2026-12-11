@@ -13,7 +13,9 @@ namespace Engine
     class MeshComponent : public Component
     {
     public:
+        /// Geometry to draw (shared between entities that use the same mesh).
         std::shared_ptr<Mesh> mesh;
-        std::vector<std::shared_ptr<Material>> materials; // indexed by Mesh::Submesh::materialSlot
+        /// One material per material slot of `mesh`, indexed by Mesh::Submesh::materialSlot.
+        std::vector<std::shared_ptr<Material>> materials;
     };
 }

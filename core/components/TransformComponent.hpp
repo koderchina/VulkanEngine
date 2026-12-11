@@ -13,9 +13,12 @@ namespace Engine
     class TransformComponent : public Component
     {
     public:
-        glm::vec3 translation{}; // Position offset
+        /// Position offset in world units.
+        glm::vec3 translation{};
+        /// Per-axis scale factors.
         glm::vec3 scale{1.0f, 1.0f, 1.0f};
-        glm::vec3 rotation{}; // Tait-Bryan angles, applied Y(1), X(2), Z(3)
+        /// Tait-Bryan angles in radians, applied in the order Y, X, Z.
+        glm::vec3 rotation{};
 
         // Matrix corrsponds to Translate * Ry * Rx * Rz * Scale
         // Rotations correspond to Tait-bryan angles of Y(1), X(2), Z(3)

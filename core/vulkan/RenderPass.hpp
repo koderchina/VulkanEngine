@@ -63,6 +63,12 @@ namespace Engine
         virtual void record(RenderPassContext& ctx) = 0;
 
     protected:
+        /**
+         * @brief Declares the pass's identity and the resources it uses; called by subclass constructors.
+         * @param name Human-readable identifier, used in logs and error messages.
+         * @param inputs Names of the resources the pass samples as textures.
+         * @param outputs Names of the resources the pass renders into (colour or depth attachments).
+         */
         RenderPass(std::string name, std::vector<std::string> inputs, std::vector<std::string> outputs);
 
     private:

@@ -3,9 +3,11 @@
 #include <stdexcept>
 #include <cassert>
 
+/// Push-constant block of the tonemap fragment shader; the layout must match the `Push` block in tonemap.frag.
 struct TonemapPushConstant
 {
-    float exposure;  
+    /// Linear multiplier applied to the HDR colour before the tonemap curve.
+    float exposure;
 };
 
 namespace Engine

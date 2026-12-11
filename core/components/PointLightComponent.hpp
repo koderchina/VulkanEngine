@@ -12,8 +12,11 @@ namespace Engine
     class PointLightComponent : public Component
     {
     public:
+        /// Linear RGB colour of the emitted light.
         glm::vec3 color{1.0f};
+        /// Brightness multiplier applied to `color`.
         float intensity = 10.0f;
-        float radius = 0.1f; // billboard radius (replaces transform.scale.x)
+        /// Radius of the billboard drawn at the light's position, in world units.
+        float radius = 0.1f;
     };
 }

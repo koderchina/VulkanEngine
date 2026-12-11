@@ -14,7 +14,7 @@ namespace
         return attachment;
     }
 
-    /// Depth attachment cleared to 1.0 (far plane); contents are discarded (DONT_CARE) since nothing reads them afterwards.
+    /// Depth attachment cleared to 1.0 (far plane) and stored afterwards.
     VkRenderingAttachmentInfo depthAttachment(VkImageView view)
     {
         VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};

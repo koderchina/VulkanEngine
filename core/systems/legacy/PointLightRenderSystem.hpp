@@ -28,8 +28,8 @@ namespace Engine
         /**
          * @brief Calls createPipelineLayout() then createPipeline().
          * @param device Device the pipeline layout/pipeline are created on.
-         * @param colorFormat Swap chain color attachment format the pipeline will be compatible with.
-         * @param depthFormat Swap chain depth attachment format the pipeline will be compatible with.
+         * @param colorFormat Format of the single colour attachment the billboards are blended into; it must equal the format of the target the owning pass attaches.
+         * @param depthFormat Format of the depth attachment the billboards are tested against.
          * @param globalSetLayout Layout of the global (binding-0 uniform buffer) descriptor set, included in the pipeline layout.
          */
         PointLightRenderSystem(Device &device, VkFormat colorFormat, VkFormat depthFormat, VkDescriptorSetLayout globalSetLayout);
@@ -41,7 +41,7 @@ namespace Engine
 
         /// Binds the pipeline and global descriptor set, then for each point light (back-to-front sorted by distance to camera) pushes a PointLightPushConstant and calls vkCmdDraw(6 vertices) to draw its billboard quad.
         void render(FrameInfo &frameInfo);
-        /// Writes each PointLightComponent entity's current position/color/intensity into the corresponding slot of ubo.pointLights (no Vulkan calls - the caller uploads ubo afterward).
+        /// Writes each PointLightComponent entity's current position/color/intensity into the corresponding slot of ubo.pointLights (at most MAX_LIGHTS) and sets ubo.numLights. Makes no Vulkan calls: the caller uploads `ubo` afterwards.
         void update(FrameInfo &frameInfo, GlobalUniformBufferObject &ubo);
     private:
         /// Calls vkCreatePipelineLayout() with globalSetLayout plus a push-constant range sized for PointLightPushConstant.

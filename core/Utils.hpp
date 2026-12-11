@@ -9,7 +9,7 @@ namespace Engine
 /**
  * @brief Folds the hash of each argument into `seed` using boost's hash_combine formula.
  *
- * Used by the std::hash<Mesh::Vertex> specialization (see Model.cpp) to
+ * Used by the std::hash<Mesh::Vertex> specialization (see Mesh.cpp) to
  * combine position/color/normal/uv into a single hash for vertex
  * deduplication while loading .obj files.
  * @param seed Accumulator hash, modified in place.
@@ -22,4 +22,4 @@ void hashCombine(std::size_t& seed, const T& v, const Rest&... rest) {
   (hashCombine(seed, rest), ...);
 };
 
-}  // namespace lve
+}  // namespace Engine

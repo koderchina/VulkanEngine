@@ -2,7 +2,7 @@
 
 namespace
 {
-    /// Color attachment that is cleared at vkCmdBeginRendering() and kept (STORE) afterwards.
+    /// Colour attachment whose existing contents are kept (LOAD) and written back (STORE); `clearColor` is unused with LOAD.
     VkRenderingAttachmentInfo colorAttachment(VkImageView view, VkClearColorValue clearColor)
     {
         VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
@@ -14,7 +14,7 @@ namespace
         return attachment;
     }
 
-    /// Depth attachment cleared to 1.0 (far plane); contents are discarded (DONT_CARE) since nothing reads them afterwards.
+    /// Depth attachment whose existing contents are kept (LOAD) for depth testing; the result is discarded (DONT_CARE) afterwards.
     VkRenderingAttachmentInfo depthAttachment(VkImageView view)
     {
         VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};

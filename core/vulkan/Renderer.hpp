@@ -69,16 +69,24 @@ namespace Engine
             return currentFrameIndex;
         }
 
+        /// @return The swap chain image format, i.e. the format of the "backbuffer" resource; pipelines that write it must be built with this format.
         VkFormat getColorAttachmentFormat() { return swapChain->getSwapChainImageFormat(); }
+        /// @return The depth format supported by the device; use it for depth render targets and the pipelines that draw into them.
         VkFormat getDepthAttachmentFormat() { return swapChain->findDepthFormat(); }
 
+        /// @return The render graph that holds the resources and passes executed each frame.
         RenderGraph& getGraph() { return *renderGraph; }
 
         /// Adds `resource` to the render graph with its extent set to the swap chain extent, and resizes it with the swap chain from then on (in recreateSwapChain()).
         void addScreenSizedResource(RenderResource resource);
 
-        /// @brief Fills the frame resources for the current image being drawn and executes the render passes inside the render graph.
-        /// @param commandBuffer 
+        /**
+         * @brief Records the render graph into the frame's command buffer.
+         *
+         * Supplies the swap chain image acquired by beginFrame() to the graph as the "backbuffer"
+         * resource (ending in PRESENT_SRC_KHR) and calls RenderGraph::execute().
+         * @param commandBuffer The command buffer returned by beginFrame().
+         */
         void executeRenderGraph(VkCommandBuffer commandBuffer);
 
     private:
@@ -94,7 +102,7 @@ namespace Engine
         std::unique_ptr<SwapChain> swapChain;
         std::vector<VkCommandBuffer> commandBuffers;
         std::unique_ptr<RenderGraph> renderGraph;
-        // Names of graph resources that always match the swap chain extent (depth, later the G-buffer).
+        // Names of graph resources that always match the swap chain extent (see addScreenSizedResource()).
         std::vector<std::string> screenSizedResources;
 
         uint32_t currentImageIndex = 0;

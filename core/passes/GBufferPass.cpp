@@ -13,6 +13,7 @@ namespace
     /// 1.0 is the far plane, so every fragment passes the LESS depth test against a freshly cleared buffer.
     constexpr VkClearDepthStencilValue DEPTH_CLEAR_VALUE{1.0f, 0};
 
+    /// Colour attachment that is cleared to `clearColor` when rendering begins and stored afterwards.
     VkRenderingAttachmentInfo createAttachment(VkImageView view, VkClearColorValue clearColor)
     {
         VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
@@ -24,6 +25,7 @@ namespace
         return attachment;
     }
 
+    /// Depth attachment cleared to DEPTH_CLEAR_VALUE when rendering begins and stored afterwards.
     VkRenderingAttachmentInfo createDepthAttachment(VkImageView view)
     {
         VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};

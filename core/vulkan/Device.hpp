@@ -149,10 +149,25 @@ public:
                            VkMemoryPropertyFlags properties, VkImage &image,
                            VkDeviceMemory &imageMemory);
   
+  /**
+   * @brief Calls vkCreateImageView(); throws std::runtime_error on failure.
+   * @param viewInfo Fully filled-in view description (image, format, subresource range).
+   * @return The new VkImageView; the caller destroys it.
+   */
   VkImageView createImageViewWithInfo(VkImageViewCreateInfo viewInfo);
 
+  /**
+   * @brief Calls vkCreateSampler(); throws std::runtime_error on failure.
+   * @param samplerInfo Fully filled-in sampler description.
+   * @param sampler Out parameter receiving the new VkSampler; the caller destroys it.
+   */
   void createSampler(const VkSamplerCreateInfo samplerInfo, VkSampler &sampler);
-  
+
+  /**
+   * @brief Calls vkCreateSemaphore(); throws std::runtime_error on failure.
+   * @param semInfo Semaphore description.
+   * @return The new VkSemaphore; the caller destroys it.
+   */
   VkSemaphore createSemaphore(const VkSemaphoreCreateInfo semInfo);
 
   /// Physical device properties (vkGetPhysicalDeviceProperties), e.g. limits.minUniformBufferOffsetAlignment.

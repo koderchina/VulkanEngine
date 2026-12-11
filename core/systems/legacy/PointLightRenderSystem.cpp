@@ -12,10 +12,14 @@
 
 namespace Engine
 {
+    /// Per-light push-constant block; the layout must match the `Push` block in point_light.vert/frag.
     struct PointLightPushConstant
     {
+        /// World-space centre of the billboard (w = 1).
         glm::vec4 position{};
+        /// Light colour in rgb, intensity in w.
         glm::vec4 color{};
+        /// Billboard radius in world units.
         float radius;
     };
 
