@@ -30,7 +30,7 @@ namespace
 namespace Engine
 {
     ForwardPass::ForwardPass(FrameInfo& frameInfo, PointLightRenderSystem& lights)
-        : RenderPass("forward", {}, {"backbuffer", "depth"}),
+        : RenderPass("forward", {}, {"hdr", "depth"}),
           frameInfo{frameInfo}, lights{lights}
     {
     }
@@ -38,15 +38,15 @@ namespace Engine
     void ForwardPass::record(RenderPassContext& ctx)
     {
         // The graph already moved both images into their attachment layouts before calling us.
-        const RenderResource& backbuffer = ctx.get("backbuffer");
+        const RenderResource& hdr = ctx.get("hdr");
         const RenderResource& depth = ctx.get("depth");
 
-        VkRenderingAttachmentInfo color = colorAttachment(backbuffer.imageView, {{0.01f, 0.01f, 0.01f, 1.0f}});
+        VkRenderingAttachmentInfo color = colorAttachment(hdr.imageView, {{0.01f, 0.01f, 0.01f, 1.0f}});
         VkRenderingAttachmentInfo depthInfo = depthAttachment(depth.imageView);
 
         beginDynamicRendering(
             ctx.commandBuffer, 
-            {backbuffer.extent.width, backbuffer.extent.height},
+            {hdr.extent.width, hdr.extent.height},
             1, &color, &depthInfo
         );
         

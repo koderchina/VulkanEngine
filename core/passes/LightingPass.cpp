@@ -19,30 +19,29 @@ namespace
 namespace Engine
 {
     LightingPass::LightingPass(FrameInfo& frameInfo, LightingSystem& lightingSystem) 
-        : RenderPass("lightpass", {"albedo", "normal", "position"}, {"backbuffer"}),
+        : RenderPass("lightpass", {"albedo", "normal", "position"}, {"hdr"}),
         frameInfo{frameInfo}, lightingSystem{lightingSystem}
     {
     }
 
     void LightingPass::record(RenderPassContext& ctx)
     {
-        const RenderResource& backbuffer = ctx.get("backbuffer");
+        const RenderResource& hdr = ctx.get("hdr");
 
         VkRenderingAttachmentInfo colorAttachmentInfo = createAttachment(
-            backbuffer.imageView, 
+            hdr.imageView, 
             BACKBUFFER_CLEAR_COLOR
         );
 
         beginDynamicRendering(
             ctx.commandBuffer,
-            {backbuffer.extent.width, backbuffer.extent.height},
+            {hdr.extent.width, hdr.extent.height},
             1,
             &colorAttachmentInfo,
             nullptr
         );
 
         lightingSystem.render(frameInfo);
-
         vkCmdEndRendering(ctx.commandBuffer);
     }
 
@@ -53,6 +52,5 @@ namespace Engine
             get("normal").imageView,
             get("position").imageView
         );
-
     }
 }

@@ -45,6 +45,7 @@ namespace Engine
     {
         int FrameIndex;
         float frameTime;
+        float exposure;
         VkCommandBuffer commandBuffer;
         CameraComponent *camera;
         VkDescriptorSet globalDescriptorSet;

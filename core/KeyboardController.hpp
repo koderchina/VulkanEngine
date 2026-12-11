@@ -27,6 +27,9 @@ namespace Engine
             int lookRight = GLFW_KEY_RIGHT;
             int lookUp = GLFW_KEY_UP;
             int lookDown = GLFW_KEY_DOWN;
+            int expScaleUp = GLFW_KEY_RIGHT_BRACKET;
+            int expScaleDown = GLFW_KEY_LEFT_BRACKET;
+
         };
 
         /**
@@ -36,6 +39,13 @@ namespace Engine
          * @param transform Transform (typically the camera entity's) that is updated.
          */
         void moveInPlaneXZ(GLFWwindow *window, float dt, TransformComponent &transform);
+        
+        /**
+         * @brief Scales `exposure` while the exposure keys are held, at a rate independent of the frame rate.
+         * @param dt Frame time in seconds.
+         * @param exposure Value that is scaled in place.
+         */
+        void updateExposure(GLFWwindow *window, float dt, float &exposure);
 
         KeyMappings keys{};
         float moveSpeed{3.0f};

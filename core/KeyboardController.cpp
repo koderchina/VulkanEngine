@@ -1,5 +1,7 @@
 #include "KeyboardController.hpp"
 
+#include <cmath>
+
 namespace Engine
 {
     void KeyboardController::moveInPlaneXZ(GLFWwindow *window, float dt, TransformComponent &transform)
@@ -65,6 +67,22 @@ namespace Engine
         if (glm::dot(moveDir, moveDir) > std::numeric_limits<float>::epsilon())
         {
             transform.translation += moveSpeed * dt * glm::normalize(moveDir);
+        }
+    }
+
+    void KeyboardController::updateExposure(GLFWwindow *window, float dt, float &exposure)
+    {
+        // Exposure is multiplicative: holding a key scales it by this factor per second.
+        constexpr float EXPOSURE_FACTOR_PER_SECOND = 1.5f;
+        const float scale = std::pow(EXPOSURE_FACTOR_PER_SECOND, dt);
+
+        if (glfwGetKey(window, keys.expScaleUp) == GLFW_PRESS)
+        {
+            exposure *= scale;
+        }
+        if (glfwGetKey(window, keys.expScaleDown) == GLFW_PRESS)
+        {
+            exposure /= scale;
         }
     }
 }

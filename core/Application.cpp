@@ -2,11 +2,12 @@
 
 #include "CameraComponent.hpp"
 #include "systems/SolidRenderSystem.hpp"
-// #include "systems/PointLightRenderSystem.hpp"
 #include "systems/LightingSystem.hpp"
+#include "systems/TonemapSystem.hpp"
 #include "passes/GBufferPass.hpp"
 #include "passes/LightingPass.hpp"
 #include "passes/ForwardPass.hpp"
+#include "passes/TonemapPass.hpp"
 #include "KeyboardController.hpp"
 #include "MouseController.hpp"
 #include "Buffer.hpp"
@@ -84,7 +85,7 @@ namespace Engine
 
             auto* pl = light.addComponent<PointLightComponent>();
             pl->color = lightColors[i];
-            pl->intensity = 0.2f; // radius keeps its default 0.1, same as the old makePointLight(0.2f)
+            pl->intensity = 3.0f; // radius keeps its default 0.1, same as the old makePointLight(0.2f)
 
             light.addComponent<OrbitComponent>();
         }
@@ -128,9 +129,6 @@ namespace Engine
 
         std::vector<VkDescriptorSetLayout> layoutDescriptions{globalSetLayout->getDescriptorSetLayout(), assetCache->getMaterialSetLayout().getDescriptorSetLayout()};
 
-        // SolidRenderSystem solidRenderSystem{device, renderer.getColorAttachmentFormat(), renderer.getDepthAttachmentFormat(), layoutDescriptions};
-        PointLightRenderSystem pointLightRenderSystem{device, renderer.getColorAttachmentFormat(), renderer.getDepthAttachmentFormat(), globalSetLayout->getDescriptorSetLayout()};
-
         // The viewer created in loadScene: the controllers move its transform, the component builds the matrices.
         Entity* camEntity = scene.getActiveCamera();
         auto* cam = camEntity->getComponent<CameraComponent>();
@@ -139,7 +137,7 @@ namespace Engine
 
         // Lives for the whole loop so ForwardPass can keep a reference to it; the per-frame
         // fields are overwritten at the start of every frame.
-        FrameInfo frameInfo{0, 0.0f, VK_NULL_HANDLE, cam, VK_NULL_HANDLE, scene};
+        FrameInfo frameInfo{0, 0.0f, 0.3f, VK_NULL_HANDLE, cam, VK_NULL_HANDLE, scene};
 
         RenderResource depth{};
         depth.name = "depth";
@@ -177,6 +175,18 @@ namespace Engine
         position.format = VK_FORMAT_R16G16B16A16_SFLOAT;
         renderer.addScreenSizedResource(position);
 
+        /**
+         * HDR resource definition:
+         *  - image resource with 16-bit float RGBA range
+         *  - makes tonemapping possible
+         */
+        RenderResource hdr{};
+        hdr.name = "hdr";
+        hdr.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        hdr.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+        hdr.format = VK_FORMAT_R16G16B16A16_SFLOAT;
+        renderer.addScreenSizedResource(hdr);
+
         SolidRenderSystem solidRenderSystem(
             device, 
             {albedo.format, normal.format, position.format}, 
@@ -186,20 +196,36 @@ namespace Engine
             layoutDescriptions
         );
 
+        PointLightRenderSystem pointLightRenderSystem{
+            device, 
+            hdr.format, 
+            renderer.getDepthAttachmentFormat(), 
+            globalSetLayout->getDescriptorSetLayout()
+        };
+
         // Fullscreen-triangle lighting: samples albedo/normal/position, writes the backbuffer.
         LightingSystem lightingSystem(
             device,
-            renderer.getColorAttachmentFormat(),
+            hdr.format,
             *globalSetLayout,
             "shaders/fullscreen.vert.spv",
             "shaders/lighting.frag.spv"
         );
 
+        TonemapSystem toneMapSystem(
+            device,
+            renderer.getColorAttachmentFormat(),
+            *globalSetLayout,
+            "shaders/fullscreen.vert.spv",
+            "shaders/tonemap.frag.spv"
+        );
+
         auto& graph = renderer.getGraph();
         graph.addPass(std::make_unique<GBufferPass>(frameInfo, solidRenderSystem));
         graph.addPass(std::make_unique<LightingPass>(frameInfo, lightingSystem));
-        // Billboards last: LOAD/LOAD on backbuffer and depth, drawn over the lit image.
+        // Billboards draw into "hdr" (LOAD/LOAD on hdr and depth) over the lit image, before tonemapping reads it.
         graph.addPass(std::make_unique<ForwardPass>(frameInfo, pointLightRenderSystem));
+        graph.addPass(std::make_unique<TonemapPass>(frameInfo, toneMapSystem));
         // Orders the passes and allocates "depth" (vkCreateImage/vkAllocateMemory/vkCreateImageView).
         graph.compile();
 
@@ -218,6 +244,7 @@ namespace Engine
             currentTime = newTime;
 
             cameraController.moveInPlaneXZ(window.getWindowPtr(), frameTime, camEntity->transform());
+            cameraController.updateExposure(window.getWindowPtr(), frameTime, frameInfo.exposure);
             cameraMouse.move(frameTime, camEntity->transform());
             cam->updateMatrices(renderer.getAspectRatio());
 
