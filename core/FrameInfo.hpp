@@ -23,10 +23,10 @@ namespace Engine
      *
      * One instance of this struct is memcpy'd (via Buffer::writeToBuffer()) into the mapped
      * uniform buffer each frame. Its field order and alignment must match the
-     * `GlobalUniformBufferObject` block (instance name `ubo`) declared in the GLSL shaders
-     * exactly, using std140 rules: every vec4/mat4 starts on a 16-byte boundary, so new
-     * vec4/mat4 fields go before the trailing `numLights`. Every shader that reads the block
-     * declares its own copy, so any change here must be mirrored in all of them.
+     * `GlobalUniformBufferObject` block (instance name `ubo`) in shaders/common.glsl exactly,
+     * using std140 rules: every vec4/mat4 starts on a 16-byte boundary. glm does not insert
+     * that padding, so new vec4/mat4 fields go before the trailing `numLights`. Any change
+     * here must be mirrored in common.glsl.
      */
     struct GlobalUniformBufferObject
     {
@@ -37,11 +37,17 @@ namespace Engine
         /// Inverse of the view matrix; the camera's world position is its last column.
         glm::mat4 inverseView{1.0f};
         /// Ambient light: colour in rgb, intensity in w (`ambientLightColor` in GLSL).
-        glm::vec4 ambientColor{1.0f, 1.0f, 1.0f, 0.02f};
+        glm::vec4 ambientColor{1.0f, 1.0f, 1.0f, 0.12f};
+        /// Normalized world-space direction the sunlight travels in xyz; w = 0. All zero when the scene has no sun.
+        glm::vec4 sunDirection{0.0f};
+        /// Sun colour in rgb, intensity in w.
+        glm::vec4 sunColor{0.0f};
+        /// Sun's orthographic projection * view; maps world space into the sun shadow map's clip space.
+        glm::mat4 sunViewProj{1.0f};
         /// Fixed-size light array; only the first `numLights` entries are valid.
         PointLight pointLights[MAX_LIGHTS] = {};
         /// Number of valid entries in `pointLights`.
-        int numLights;
+        int numLights = 0;
     };
 
     /**

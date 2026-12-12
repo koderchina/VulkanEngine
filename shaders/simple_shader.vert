@@ -1,4 +1,6 @@
 #version 450
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
 /*
 This main function will be executed for each vertex. It will
 get each px from the input assembler stage, perform transforms
@@ -14,22 +16,6 @@ layout(location = 0) out vec3 fragColor;
 layout(location = 1) out vec3 fragPosWorldSpace;
 layout(location = 2) out vec3 fragNormalWorldSpace;
 layout(location = 3) out vec2 texCoord;
-
-struct PointLight
-{
-  vec4 position;
-  vec4 color;
-};
-
-layout(set = 0, binding = 0) uniform GlobalUniformBufferObject
-{
-  mat4 projectionMatrix;
-  mat4 viewMatrix;
-  mat4 inverseViewMatrix;
-  vec4 ambientLightColor; // w is intensity
-  PointLight pointLights[10];
-  int numLights;
-} ubo;
 
 layout(push_constant) uniform Push 
 {

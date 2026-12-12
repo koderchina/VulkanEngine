@@ -17,11 +17,12 @@ namespace Engine
             .addBinding(0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT)
             .addBinding(1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT)
             .addBinding(2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT)
+            .addBinding(3, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT)
             .build();
-        
+
         gBufferSetPool = DescriptorPool::Builder(device)
             .setMaxSets(1)
-            .addPoolSize(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 3)
+            .addPoolSize(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 4)
             .build();
 
         createPipelineLayout(globalSetLayout);
@@ -32,10 +33,12 @@ namespace Engine
         );
 
         createSampler();
+        createShadowSampler();
     }
 
     LightingSystem::~LightingSystem()
     {
+        vkDestroySampler(device.device(), shadowSampler, nullptr);
         vkDestroySampler(device.device(), sampler, nullptr);
         vkDestroyPipelineLayout(device.device(), pipelineLayout, nullptr);
     }
@@ -101,10 +104,34 @@ namespace Engine
         }
     }
 
+    void LightingSystem::createShadowSampler()
+    {
+        VkSamplerCreateInfo samplerInfo{};
+        samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+        // Linear filtering on a comparison sampler = 2x2 hardware PCF: four depth compares, bilinearly weighted.
+        samplerInfo.magFilter = VK_FILTER_LINEAR;
+        samplerInfo.minFilter = VK_FILTER_LINEAR;
+        // Outside the map the border depth is 1.0 (far plane), so the compare passes: unshadowed.
+        samplerInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+        samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+        samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+        samplerInfo.borderColor = VK_BORDER_COLOR_FLOAT_OPAQUE_WHITE;
+        // texture(sampler2DShadow, vec3(uv, ref)) returns 1 where ref <= stored depth (lit), 0 otherwise.
+        samplerInfo.compareEnable = VK_TRUE;
+        samplerInfo.compareOp = VK_COMPARE_OP_LESS_OR_EQUAL;
+        samplerInfo.anisotropyEnable = VK_FALSE;
+
+        if (vkCreateSampler(device.device(), &samplerInfo, nullptr, &shadowSampler) != VK_SUCCESS)
+        {
+            throw std::runtime_error("Failed to create shadow sampler.");
+        }
+    }
+
     void LightingSystem::updateGBuffer(
         VkImageView albedoView,
         VkImageView normalView,
-        VkImageView positionView
+        VkImageView positionView,
+        VkImageView shadowView
     )
     {
         VkImageView views[3] = {albedoView, normalView, positionView};
@@ -116,10 +143,16 @@ namespace Engine
             infos[i].sampler = sampler;
         }
 
+        VkDescriptorImageInfo shadowInfo{};
+        shadowInfo.imageView = shadowView;
+        shadowInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        shadowInfo.sampler = shadowSampler;
+
         DescriptorWriter writer(*gBufferSetLayout, *gBufferSetPool);
         writer.writeImage(0, &infos[0])
             .writeImage(1, &infos[1])
-            .writeImage(2, &infos[2]);
+            .writeImage(2, &infos[2])
+            .writeImage(3, &shadowInfo);
 
         if (gBufferSet == VK_NULL_HANDLE)
         {

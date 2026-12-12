@@ -114,6 +114,11 @@ namespace Engine
         /// Draws one index range with vkCmdDrawIndexed(). Does nothing if the mesh has no index buffer.
         void drawSubmesh(VkCommandBuffer commandBuffer, const Submesh& submesh);
 
+        /// @return Smallest x/y/z over all vertex positions: one corner of the model-space AABB. Apply the entity's transform to get world bounds.
+        const glm::vec3& getBoundsMin() const {return boundsMin;}
+        /// @return Largest x/y/z over all vertex positions: the opposite corner of the model-space AABB.
+        const glm::vec3& getBoundsMax() const {return boundsMax;}
+
     private:
         /// Copies `vertices` into a device-local vertex buffer through a staging buffer.
         void createVertexBuffers(const std::vector<Vertex>& vertices);
@@ -124,6 +129,9 @@ namespace Engine
 
         std::unique_ptr<Buffer> vertexBuffer;
         uint32_t vertexCount = 0;
+        /// Model-space axis-aligned bounding box, computed once from the vertices. The Mesh is a shared asset, so it holds no world-space bounds.
+        glm::vec3 boundsMin{0.0f};
+        glm::vec3 boundsMax{0.0f};
 
         std::unique_ptr<Buffer> indexBuffer;
         uint32_t indexCount = 0;

@@ -26,9 +26,9 @@ namespace Engine
     {
     public:
         /// Initial window width in pixels.
-        static constexpr int16_t WIDTH = 1280;
+        static constexpr int16_t WIDTH = 1920;
         /// Initial window height in pixels.
-        static constexpr int16_t HEIGHT = 720;
+        static constexpr int16_t HEIGHT = 1080;
         /// Creates the AssetCache, calls loadScene() to populate the Scene, then builds the global DescriptorPool.
         Application();
         ~Application();
@@ -48,7 +48,7 @@ namespace Engine
          */
         void run();
     private:
-        /// Creates the scene entities: Sponza (MeshComponent via AssetCache), six orbiting point lights (PointLightComponent + OrbitComponent) and the active camera (CameraComponent).
+        /// Creates the scene entities: the sun (DirectionalLightComponent), Sponza (MeshComponent via AssetCache), six orbiting point lights (PointLightComponent + OrbitComponent) and the active camera (CameraComponent).
         void loadScene();
 
         Window window{WIDTH, HEIGHT, "Vulkan Engine Window"};

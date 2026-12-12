@@ -86,8 +86,9 @@ foreach(SHADER ${SHADER_SOURCES})
     set(SPIRV ${CMAKE_SOURCE_DIR}/shaders/${SHADER_NAME}.spv)
     add_custom_command(
         OUTPUT ${SPIRV}
-        COMMAND ${GLSLC} ${SHADER} -o ${SPIRV}
-        DEPENDS ${SHADER}
+        # -I lets shaders #include common.glsl; DEPENDS recompiles them when it changes.
+        COMMAND ${GLSLC} -I ${CMAKE_SOURCE_DIR}/shaders ${SHADER} -o ${SPIRV}
+        DEPENDS ${SHADER} ${CMAKE_SOURCE_DIR}/shaders/common.glsl
         COMMENT "Compiling shader ${SHADER_NAME}"
         VERBATIM
     )

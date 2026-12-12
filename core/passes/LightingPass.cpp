@@ -2,18 +2,14 @@
 
 namespace
 {
-    /// Colour the output target is cleared to before lighting (very dark grey, linear).
-    constexpr VkClearColorValue BACKBUFFER_CLEAR_COLOR{{0.01f, 0.01f, 0.01f, 1.0f}};
-
-    /// Colour attachment that is cleared to `clearColor` when rendering begins and stored afterwards.
-    VkRenderingAttachmentInfo createAttachment(VkImageView view, VkClearColorValue clearColor)
+    /// Colour attachment whose previous contents are discarded (the fullscreen triangle writes every pixel) and stored afterwards.
+    VkRenderingAttachmentInfo createAttachment(VkImageView view)
     {
         VkRenderingAttachmentInfo attachment{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
         attachment.imageView = view;
         attachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-        attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        attachment.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
         attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-        attachment.clearValue.color = clearColor;
         return attachment;
     }
 }
@@ -21,7 +17,7 @@ namespace
 namespace Engine
 {
     LightingPass::LightingPass(FrameInfo& frameInfo, LightingSystem& lightingSystem) 
-        : RenderPass("lightpass", {"albedo", "normal", "position"}, {"hdr"}),
+        : RenderPass("lightpass", {"albedo", "normal", "position", "shadow_sun"}, {"hdr"}),
         frameInfo{frameInfo}, lightingSystem{lightingSystem}
     {
     }
@@ -30,10 +26,7 @@ namespace Engine
     {
         const RenderResource& hdr = ctx.get("hdr");
 
-        VkRenderingAttachmentInfo colorAttachmentInfo = createAttachment(
-            hdr.imageView, 
-            BACKBUFFER_CLEAR_COLOR
-        );
+        VkRenderingAttachmentInfo colorAttachmentInfo = createAttachment(hdr.imageView);
 
         beginDynamicRendering(
             ctx.commandBuffer,
@@ -52,7 +45,8 @@ namespace Engine
         lightingSystem.updateGBuffer(
             get("albedo").imageView,
             get("normal").imageView,
-            get("position").imageView
+            get("position").imageView,
+            get("shadow_sun").imageView
         );
     }
 }

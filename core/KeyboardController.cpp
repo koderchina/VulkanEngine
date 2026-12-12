@@ -1,5 +1,7 @@
 #include "KeyboardController.hpp"
 
+#include <glm/gtc/matrix_transform.hpp>
+
 #include <cmath>
 
 namespace Engine
@@ -84,5 +86,38 @@ namespace Engine
         {
             exposure /= scale;
         }
+    }
+
+    void KeyboardController::updateSunDirection(GLFWwindow *window, float dt, glm::vec3 &direction)
+    {
+        float turnZ = 0.0f;
+        if (glfwGetKey(window, keys.sunRotatePositive) == GLFW_PRESS)
+        {
+            turnZ += 1.0f;
+        }
+        if (glfwGetKey(window, keys.sunRotateNegative) == GLFW_PRESS)
+        {
+            turnZ -= 1.0f;
+        }
+
+        float turnX = 0.0f;
+        if (glfwGetKey(window, keys.sunTiltPositive) == GLFW_PRESS)
+        {
+            turnX += 1.0f;
+        }
+        if (glfwGetKey(window, keys.sunTiltNegative) == GLFW_PRESS)
+        {
+            turnX -= 1.0f;
+        }
+
+        if (turnZ == 0.0f && turnX == 0.0f)
+        {
+            return;
+        }
+
+        glm::mat4 rotation{1.0f};
+        rotation = glm::rotate(rotation, turnZ * sunSpeed * dt, glm::vec3{0.0f, 0.0f, 1.0f});
+        rotation = glm::rotate(rotation, turnX * sunSpeed * dt, glm::vec3{1.0f, 0.0f, 0.0f});
+        direction = glm::vec3(rotation * glm::vec4(direction, 0.0f)); // w = 0: a direction, translation-free
     }
 }

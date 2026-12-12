@@ -1,6 +1,7 @@
 #include "Utils.hpp"
 #include "Mesh.hpp"
 
+#include <limits>
 #include <cassert>
 #include <cstring>
 #include <iostream>
@@ -33,8 +34,18 @@ namespace Engine
     Mesh::Mesh(Device &device, const Mesh::Builder &builder)
         : device{device}, submeshes{builder.submeshes}, materialTexturePaths{builder.materialTexturePaths}
     {
+        // Start inverted so the first vertex replaces both extremes.
+        boundsMin = glm::vec3(std::numeric_limits<float>::max());
+        boundsMax = glm::vec3(-std::numeric_limits<float>::max());
+
         createVertexBuffers(builder.vertices);
         createIndexBuffers(builder.indices);
+
+        for (const Vertex& v : builder.vertices)
+        {
+            boundsMin = glm::min(boundsMin, v.position);
+            boundsMax = glm::max(boundsMax, v.position);
+        }
     }
 
     Mesh::~Mesh()
@@ -207,7 +218,6 @@ namespace Engine
         indices.clear();
         submeshes.clear();
         materialTexturePaths.clear();
-
         std::unordered_map<Vertex, uint32_t> uniqueVertices{};
 
         // This map binds materialId to the index subvector of the loaded mesh.
@@ -248,9 +258,10 @@ namespace Engine
 
                     if(index.texcoord_index >= 0)
                     {
+                        // OBJ puts the UV origin at the bottom-left, Vulkan samples from the top-left, so V is flipped.
                         vertex.uv = {
                             attrib.texcoords[2 * index.texcoord_index + 0],
-                            attrib.texcoords[2 * index.texcoord_index + 1]
+                            1.0f - attrib.texcoords[2 * index.texcoord_index + 1]
                         };
                     }
 

@@ -12,11 +12,12 @@ namespace Engine
     /**
      * @brief Fullscreen-triangle pipeline that shades pixels from the G-buffer textures.
      *
-     * Descriptor set 0 is the global uniform buffer; set 1 holds the G-buffer as combined image
-     * samplers: binding 0 albedo, binding 1 normal, binding 2 position. The pipeline has no vertex
-     * input and no depth attachment (the vertex shader generates the triangle from gl_VertexIndex).
-     * Owns the set layout, a private descriptor pool, the sampler (nearest filtering, clamp to edge),
-     * the pipeline layout and the pipeline.
+     * Descriptor set 0 is the global uniform buffer; set 1 holds combined image samplers:
+     * binding 0 albedo, binding 1 normal, binding 2 position (G-buffer), binding 3 the sun's
+     * shadow map. The pipeline has no vertex input and no depth attachment (the vertex shader
+     * generates the triangle from gl_VertexIndex).
+     * Owns the set layout, a private descriptor pool, the G-buffer sampler (nearest filtering,
+     * clamp to edge), the shadow comparison sampler, the pipeline layout and the pipeline.
      */
     class LightingSystem
     {
@@ -42,18 +43,20 @@ namespace Engine
         LightingSystem &operator=(const LightingSystem &) = delete;
 
         /**
-         * @brief Points set 1 at the given G-buffer views; allocates the set on the first call and overwrites it afterwards.
+         * @brief Points set 1 at the given G-buffer and shadow-map views; allocates the set on the first call and overwrites it afterwards.
          *
          * Call it again whenever the images are recreated (e.g. after a resize). The views are
          * expected to be in SHADER_READ_ONLY_OPTIMAL when render() executes.
          * @param albedoView View of the albedo target (binding 0).
          * @param normalView View of the world-space normal target (binding 1).
          * @param positionView View of the world-space position target (binding 2).
+         * @param shadowView Depth view of the sun's shadow map (binding 3), read through the comparison sampler.
          */
         void updateGBuffer(
             VkImageView albedoView,
             VkImageView normalView,
-            VkImageView positionView
+            VkImageView positionView,
+            VkImageView shadowView
         );
 
         /**
@@ -73,6 +76,8 @@ namespace Engine
         );
         /// Calls vkCreateSampler() for the nearest-filter, clamp-to-edge sampler used for every G-buffer binding.
         void createSampler();
+        /// Calls vkCreateSampler() for the shadow-map comparison sampler (LESS_OR_EQUAL, linear filtering = 2x2 hardware PCF, white border = unshadowed outside the map).
+        void createShadowSampler();
 
         Device& device;
 
@@ -81,6 +86,7 @@ namespace Engine
         VkDescriptorSet gBufferSet = VK_NULL_HANDLE;
 
         VkSampler sampler = VK_NULL_HANDLE;
+        VkSampler shadowSampler = VK_NULL_HANDLE;
         VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
         std::unique_ptr<Pipeline> pipeline;
     };

@@ -6,9 +6,9 @@
 namespace Engine
 {
     /**
-     * @brief Polls GLFW keyboard state each frame: free-fly movement of a TransformComponent and exposure adjustment.
+     * @brief Polls GLFW keyboard state each frame: free-fly movement of a TransformComponent, exposure adjustment and sun rotation.
      *
-     * Holds no Vulkan handles; moveInPlaneXZ() and updateExposure() only call glfwGetKey()
+     * Holds no Vulkan handles; moveInPlaneXZ(), updateExposure() and updateSunDirection() only call glfwGetKey()
      * and write into the object they are given.
      */
     class KeyboardController
@@ -31,6 +31,14 @@ namespace Engine
             int expScaleUp = GLFW_KEY_RIGHT_BRACKET;
             /// Held to lower exposure.
             int expScaleDown = GLFW_KEY_LEFT_BRACKET;
+            /// Held to rotate the sun one way around the world Z axis.
+            int sunRotateNegative = GLFW_KEY_1;
+            /// Held to rotate the sun the other way around the world Z axis.
+            int sunRotatePositive = GLFW_KEY_2;
+            /// Held to rotate the sun one way around the world X axis.
+            int sunTiltNegative = GLFW_KEY_3;
+            /// Held to rotate the sun the other way around the world X axis.
+            int sunTiltPositive = GLFW_KEY_4;
         };
 
         /**
@@ -52,12 +60,27 @@ namespace Engine
          */
         void updateExposure(GLFWwindow *window, float dt, float &exposure);
 
+        /**
+         * @brief Rotates a light direction while a sun key is held, moving the sun across the sky.
+         *
+         * sunRotateNegative/Positive turn it around the world Z axis, sunTiltNegative/Positive around
+         * the world X axis; together they reach any direction. The rotation is applied at `sunSpeed`
+         * radians per second, so it is independent of the frame rate.
+         * The direction is not clamped and can pass below the horizon.
+         * @param window GLFWwindow to poll key state from.
+         * @param dt Frame time in seconds.
+         * @param direction Light travel direction (e.g. DirectionalLightComponent::direction), rotated in place.
+         */
+        void updateSunDirection(GLFWwindow *window, float dt, glm::vec3 &direction);
+
         /// Key bindings; assign a field to rebind an action.
         KeyMappings keys{};
         /// Translation speed in world units per second.
         float moveSpeed{3.0f};
         /// Rotation speed in radians per second.
         float lookSpeed{1.5f};
+        /// Sun rotation speed in radians per second.
+        float sunSpeed{0.5f};
     private:
 
     };
